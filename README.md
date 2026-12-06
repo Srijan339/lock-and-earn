@@ -1,5 +1,7 @@
 # Lock & Earn
 
+**Live Demo:** https://lock-and-earn.netlify.app
+
 Lock & Earn is a split-stack productivity app:
 
 - Angular frontend
