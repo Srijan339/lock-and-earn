@@ -1,0 +1,156 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - email: string (required)
+    //   - displayName: string (optional)
+    //   - photoURL: string (optional)
+    //   - createdAt: timestamp (required, immutable)
+    //   - disciplineScore: number (required)
+    //   - bestStreak: number (required)
+    //   - currentStreak: number (required)
+    //   - lastUnlockDate: string (optional)
+    //   - weeklyProgress: string (optional)
+    //
+    // Collection: unlockSessions
+    // Document ID: {sessionId}
+    // Fields:
+    //   - userId: string (required, immutable)
+    //   - taskDescription: string (optional)
+    //   - recallText: string (required)
+    //   - wordCount: number (required)
+    //   - timestamp: timestamp (required, immutable)
+    //   - success: boolean (required)
+    //   - timeSpent: number (required)
+    //
+    // Collection: dailyMissions
+    // Document ID: {missionId}
+    // Fields:
+    //   - userId: string (required, immutable)
+    //   - missionText: string (required)
+    //   - completed: boolean (required)
+    //   - date: string (required)
+    //
+    // Collection: focusSessions
+    // Document ID: {sessionId}
+    // Fields:
+    //   - userId: string (required, immutable)
+    //   - durationMinutes: number (required)
+    //   - mode: string (required)
+    //   - startTime: timestamp (required, immutable)
+    //   - endTime: timestamp (optional)
+    //   - completed: boolean (required)
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Domain Validators
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['email', 'displayName', 'photoURL', 'createdAt', 'disciplineScore', 'bestStreak', 'currentStreak', 'lastUnlockDate', 'weeklyProgress']) &&
+             data.email is string &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() < 100)) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() < 1000)) &&
+             data.createdAt is timestamp &&
+             data.disciplineScore is number && data.disciplineScore >= 0 &&
+             data.bestStreak is number && data.bestStreak >= 0 &&
+             data.currentStreak is number && data.currentStreak >= 0 &&
+             (!('lastUnlockDate' in data) || (data.lastUnlockDate is string && data.lastUnlockDate.size() < 50)) &&
+             (!('weeklyProgress' in data) || (data.weeklyProgress is string && data.weeklyProgress.size() < 1000));
+    }
+
+    function isValidUnlockSession(data) {
+      return hasOnlyAllowedFields(['userId', 'taskDescription', 'recallText', 'wordCount', 'timestamp', 'success', 'timeSpent']) &&
+             data.userId is string &&
+             (!('taskDescription' in data) || (data.taskDescription is string && data.taskDescription.size() < 500)) &&
+             data.recallText is string && data.recallText.size() < 10000 &&
+             data.wordCount is number && data.wordCount >= 0 &&
+             data.timestamp is timestamp &&
+             data.success is bool &&
+             data.timeSpent is number && data.timeSpent >= 0;
+    }
+
+    function isValidDailyMission(data) {
+      return hasOnlyAllowedFields(['userId', 'missionText', 'completed', 'date']) &&
+             data.userId is string &&
+             data.missionText is string && data.missionText.size() > 0 && data.missionText.size() < 500 &&
+             data.completed is bool &&
+             data.date is string && data.date.size() < 50;
+    }
+
+    function isValidFocusSession(data) {
+      return hasOnlyAllowedFields(['userId', 'durationMinutes', 'mode', 'startTime', 'endTime', 'completed']) &&
+             data.userId is string &&
+             data.durationMinutes is number && data.durationMinutes > 0 &&
+             data.mode is string && data.mode.size() < 50 &&
+             data.startTime is timestamp &&
+             (!('endTime' in data) || data.endTime is timestamp) &&
+             data.completed is bool;
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && hasRequiredFields(['email', 'createdAt', 'disciplineScore', 'bestStreak', 'currentStreak']) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if false;
+    }
+
+    match /unlockSessions/{sessionId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && hasRequiredFields(['userId', 'recallText', 'wordCount', 'timestamp', 'success', 'timeSpent']) && isValidUnlockSession(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidUnlockSession(request.resource.data) && areImmutableFieldsUnchanged(['userId', 'timestamp']);
+      allow delete: if isDocOwner();
+    }
+
+    match /dailyMissions/{missionId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && hasRequiredFields(['userId', 'missionText', 'completed', 'date']) && isValidDailyMission(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidDailyMission(request.resource.data) && areImmutableFieldsUnchanged(['userId']);
+      allow delete: if isDocOwner();
+    }
+
+    match /focusSessions/{sessionId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && hasRequiredFields(['userId', 'durationMinutes', 'mode', 'startTime', 'completed']) && isValidFocusSession(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidFocusSession(request.resource.data) && areImmutableFieldsUnchanged(['userId', 'startTime']);
+      allow delete: if isDocOwner();
+    }
+  }
+}

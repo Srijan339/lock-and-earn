@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and streak data",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "disciplineScore": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "lastUnlockDate": { "type": "string" },
+        "weeklyProgress": { "type": "string" }
+      },
+      "required": ["email", "createdAt", "disciplineScore", "bestStreak", "currentStreak"]
+    },
+    "UnlockSession": {
+      "title": "UnlockSession",
+      "description": "Active recall sessions for unlocking focus",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "taskDescription": { "type": "string" },
+        "recallText": { "type": "string" },
+        "wordCount": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "success": { "type": "boolean" },
+        "timeSpent": { "type": "number" }
+      },
+      "required": ["userId", "recallText", "wordCount", "timestamp", "success", "timeSpent"]
+    },
+    "DailyMission": {
+      "title": "DailyMission",
+      "description": "Daily tasks to complete",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "missionText": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "date": { "type": "string" }
+      },
+      "required": ["userId", "missionText", "completed", "date"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Timer sessions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "durationMinutes": { "type": "number" },
+        "mode": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "completed": { "type": "boolean" }
+      },
+      "required": ["userId", "durationMinutes", "mode", "startTime", "completed"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles"
+    },
+    "/unlockSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UnlockSession" },
+      "description": "Active recall sessions"
+    },
+    "/dailyMissions/{missionId}": {
+      "schema": { "$ref": "#/entities/DailyMission" },
+      "description": "Daily tasks"
+    },
+    "/focusSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FocusSession" },
+      "description": "Timer sessions"
+    }
+  }
+}

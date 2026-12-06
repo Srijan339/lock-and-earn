@@ -1,0 +1,45 @@
+{
+  "users": [
+    {
+      "xp": 120,
+      "level": 2,
+      "disciplineScore": 78,
+      "currentStreak": 3,
+      "bestStreak": 5,
+      "lastActivityDate": "2026-01-15",
+      "createdAt": "2026-01-10T09:00:00.000Z",
+      "updatedAt": "2026-01-15T10:30:00.000Z",
+      "id": "demo-user-001",
+      "email": "demo.user@example.invalid",
+      "displayName": "Demo Focus User (Synthetic)",
+      "photoUrl": null
+    }
+  ],
+  "focusSessions": [
+    {
+      "id": "demo-session-001",
+      "userId": "demo-user-001",
+      "mode": "focus",
+      "taskId": null,
+      "durationMinutes": 25,
+      "startTime": "2026-01-15T09:05:00.000Z",
+      "endTime": "2026-01-15T09:30:00.000Z",
+      "completed": true,
+      "distractionCount": 0,
+      "createdAt": "2026-01-15T09:05:00.000Z"
+    }
+  ],
+  "dailyMissions": [
+    {
+      "id": "demo-mission-001",
+      "userId": "demo-user-001",
+      "title": "Complete one 25-minute deep focus block (Demo)",
+      "priority": "high",
+      "completed": false,
+      "createdAt": "2026-01-15T09:00:00.000Z"
+    }
+  ],
+  "unlockSessions": [],
+  "disciplineHistory": [],
+  "streakEvents": []
+}

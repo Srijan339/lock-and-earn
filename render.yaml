@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: lock-and-earn-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run api:start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PROVIDER
+        value: postgres
+      - key: AUTO_MIGRATE
+        value: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_COACH_MODEL
+        value: gpt-4.1-mini
