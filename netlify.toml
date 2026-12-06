@@ -2,9 +2,6 @@
   command = "npm run build"
   publish = "dist/app/browser"
 
-[build.environment]
-  APP_API_BASE_URL = "http://localhost:4001/api"
-
 [[redirects]]
   from = "/*"
   to = "/index.html"
